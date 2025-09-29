@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>מבחן + לימוד — "אֵל נוֹרָא עַל עֲלִילָה" | נעילה</title>
+  <style>
+    :root{--bg:#0b1020;--card:#0f1724;--accent:#eab308;--muted:#9aa4b2;--glass: rgba(255,255,255,0.03)}
+    html,body{height:100%;margin:0;font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Hebrew', Arial;background:linear-gradient(180deg,#071026 0%, #071425 60%), var(--bg);color:#fff}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+    header{text-align:center;padding:8px}
+    h1{font-size:26px;margin:0}
+    .sub{color:var(--muted);font-size:14px;margin-top:6px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+    button{background:var(--glass);border:1px solid rgba(255,255,255,0.06);padding:10px 14px;border-radius:12px;color:inherit;cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .quiz-card{background:rgba(255,255,255,0.03);padding:12px;border-radius:10px;margin-bottom:12px}
+    .quiz-option{display:block;margin:8px 0;padding:10px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;background:transparent;cursor:pointer;text-align:right}
+    .quiz-option.selected{outline:2px solid rgba(234,179,8,0.25)}
+    .quiz-option.correct{background:rgba(16,185,129,0.18)}
+    .quiz-option.wrong{background:rgba(239,68,68,0.18)}
+    #result{margin-top:12px;font-size:18px;text-align:center}
+    .explanation{font-size:14px;color:var(--muted);margin-top:8px}
+    .small{font-size:13px;color:var(--muted)}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>מבחן + לימוד — "אֵל נוֹרָא עַל עֲלִילָה" (נעילה)</h1>
+      <div class="sub">מבחן של 25 שאלות — מבוסס על טקסט הפיוט. תוכל ללמוד, לענות ולהגיש. בסיום תקבל ציון מפורט והסברים.</div>
+    </header>
+
+    <div class="controls">
+      <button id="learnModeBtn">מצב לימוד: הצג הסברים</button>
+      <button id="startTimerBtn">הפעל טיימר 20 דק'</button>
+      <button id="submitBtn" style="background:linear-gradient(90deg,var(--accent),#f59e0b);">הגש מבחן</button>
+      <div id="timerDisplay" class="small">זמן שנשאר: --:--</div>
+    </div>
+
+    <div class="grid">
+      <main class="panel" id="mainPanel">
+        <h2>השאלות (לחץ על תשובה כדי לבחור)</h2>
+        <div id="questionsList"></div>
+      </main>
+
+      <aside class="panel">
+        <h3>ציונים ומשוב</h3>
+        <div id="result" class="small">ציון: -</div>
+        <div id="percent" class="small"></div>
+        <div id="gradeMsg" style="margin-top:8px;font-weight:600"></div>
+        <div style="margin-top:12px">
+          <button id="showAnswersBtn">הצג תשובות נכונות + הסברים</button>
+          <button id="retryBtn">נסה שנית (אתחל)</button>
+        </div>
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.04)">
+        <div class="small" style="margin-top:8px">טקסט הפיוט (מתמצת)</div>
+        <div class="small" style="margin-top:8px">אֵל נוֹרָא עַל עֲלִילָה — אלוהים מעשי נפלאים; המיצא לנו מחילה — בקשת סליחה; נעילה — זמן סיום תפילת יום כיפור.</div>
+      </aside>
+    </div>
+
+    <footer style="text-align:center;margin-top:18px;font-size:13px;color:var(--muted)">שמור כ־index.html ופתח בכל דפדפן. רוצה שאייצר גם גרסה להדפסה/מבחן PDF?</footer>
+  </div>
+
+  <script>
+    // שאלות + תשובות נכונות + הסבר לשכלול הלמידה
+    const questions = [
+      {q:'מה פירוש "אֵל נוֹרָא"?', opts:['אל גדול ומעורר יראה','אל קטן','אל זקן'], a:0, exp:'"נורא" כאן במשמעות של מעורר יראה וכבוד, לא פחד רשע.'},
+      {q:'"על עלילה" מתייחס ל־?', opts:['מעשיו ועשייתו של ה׳ בעולם','מכתבי עם','שיר עממי'], a:0, exp:'"עלילה" = המעשים/פעולות שמבצע הקב"ה.'},
+      {q:'מה מבקשים במילים "המציא לנו מחילה"?', opts:['שימצא לנו סליחה','שיתן לנו מזון','שייתן לנו כסף'], a:0, exp:'מחילה = סליחה על חטאים.'},
+      {q:'"בשעת הנעילה" מתייחס ל־?', opts:['רגע סיום יום הכיפורים','תחילת חג הפסח','אמצע היום'], a:0, exp:'נעילה היא התפילה האחרונה ביום הכיפורים, סמוך לסיום הצום.'},
+      {q:'"מתי מספר קרואים" מבטא ש־?', opts:['המתפללים מעטים במספר אך בקשותיהם כנות','יש הרבה קוראים','אין קוראים כלל'], a:0, exp:'הפיוט מדגיש ענווה: הקהל קטן אך מתפלל מכל הלב.'},
+      {q:'מה הנושא המרכזי של הפיוט?', opts:['בקשת סליחה ותפילה בשעת הנעילה','שבח לנס','זכרון מלחמה'], a:0, exp:'הפיוט הוא ערש של בקשות וסליחות בערב יום הכיפורים.'},
+      {q:'באיזה מסגרת נאמר הפיוט למעשה?', opts:['בתפילת הנעילה ביום הכיפורים','בשיר חתונה','בטקס בר/בת מצווה'], a:0, exp:'פיוט זה מופיע בתפילת הנעילה.'},
+      {q:'המילה "מחילה" משמעה?', opts:['סליחה','תשלום','חלום'], a:0, exp:'מחילה = סליחה, מחיקת החטאים.'},
+      {q:'מדוע פותחים בארון הקודש לפני נעילה במסורת מסוימת?', opts:['כמחווה שהשערים בשמיים פתוחים לקבל תפילות','כדי לקחת ספר תורה להנאה','כדי לאוורר את בית הכנסת'], a:0, exp:'הפתיחה מסמלת שערי הרקיע הפתוחים לקבלת התפילות.'},
+      {q:'מה הכוונה ב"חתמם" בפיוט?', opts:['חיתום גזר דינם לטובה','כתיבת מכתב','חתימה על מסמך ממשי'], a:0, exp:'מבקשים שהשם יחתום את הגזרות לטובה.'},
+      {q:'באיזה רגש שר הפיוט?', opts:['תחנון ויראה','שמחה בלבד','זעם'], a:0, exp:'הפיוט מלא בתחנון, יראה ובקשת חסד.'},
+      {q:'מי מופיע בפיוט כמקובל שיבשר גאולה?', opts:['אליהו הנביא וגבריאל','משה ובנימין','דוד המלך'], a:0, exp:'הפיוט מזכיר אליהו וגבריאל כמבשרים ומגנים.'},
+      {q:'"זכור צדקת אבותיהם" — למה מבקשים זאת?', opts:['כדי שבזכות מעשי האבות יימתח רחם על העם','כדי להזכיר אירוע היסטורי','כדי להחמיא לאבות בלבד'], a:0, exp:'מבקשים שבזכות הצדקה של האבות יחולו רחמים על הדור.'},
+      {q:'"השב שאר הצאן" משמעותה?', opts:['להשיב את השבויים ולגאול את העם','להחזיר כבשים לגדר','לנקות את המשכן'], a:0, exp:'מטפורה לשיבת השבויים ושיבת העם לארצו.'},
+      {q:'למה נקראת התפילה "נעילה"?', opts:['כי בשעתה נעשו נעילות ההיכל שבמקדש','כי זה הזמן לסגירת שערי הרקיע','שתי התשובות נכונות'], a:2, exp:'שם נגזר מהנעלת שערי ההיכל; גם יש מסורת על סגירת שערי הרקיע.'},
+      {q:'באיזה מצב רוח עומדים המתפללים לפני הנעילה?', opts:['בהתרגשות וחרדה/תחנון כנה','בשאננות מוחלטת','בחגיגיות בלבד'], a:0, exp:'המתפללים עומדים בתחנון ובתחושת חשבון נפש.'},
+      {q:'מה משמעות בקשה "והמציאם מחילה"?', opts:['שמאז ימצא להם סליחה שמוחקת עוונותיהם','שימצאו כסף','שימצאו עבודה'], a:0, exp:'הבקשה היא סליחה וע forgiveness.'},
+      {q:'למה הפיוט חשוב בחוויית יום הכיפורים?', opts:['כי הוא מסכם בקשות וטקסטים מרכזיים של התפילה','כי הוא קצר וקל לזכור','כי הוא חדשני'], a:0, exp:'הפיוט מהווה סיכום רגשי ותמיכה רוחנית בסיום היום.'},
+      {q:'האם הפיוט מופיע במסורות רבות (ספרדיות/תימניות/אשכנזיות)?', opts:['כן, מופיע במסורות שונות עם וריאציות','לא, רק בקהילה אחת','הוא כלל לא מקובל'], a:0, exp:'הפיוט נפוץ במסורות רבות, לפעמים בגרסאות שונות.'},
+      {q:'"שופבים לך נפשם" — מה הכוונה?', opts:['שהמתפללים שמים נפשם בתחנון ומבקשים מחילה','שהם זורקים חפצים','שהם שרים שירים'], a:0, exp:'הכוונה לתפילה כמשא נפשי והתחננות כנה.'},
+      {q:'כמה פעמים נאמרת תפילת הנעילה בשנה?', opts:['פעם אחת — ביום כיפור','בכל שבת','בכל חג'], a:0, exp:'התפילה נאמרת רק ביום הכיפורים, פעם בשנה.'},
+      {q:'מה מבקשים בסוף הפיוט לגבי העתיד?', opts:['גאולה, הישען ושמחה על העם','עושר חומרי','מלחמה'], a:0, exp:'מבקשים גאולה ושיבה ארץ ושמחה לעם.'},
+      {q:'"חתמם לטובה" — משמעותה?', opts:['שייחתם גזר דינם לטובה','לחתום חוזה','להחתים אנשים'], a:0, exp:'בקשה שהגזרות ייחתמו להצלחה ולרפואה.'},
+      {q:'למה כדאי ללמוד את הפיוט לפני הנעילה?', opts:['כדי להבין ולהתחבר לתחושות התפילה ולבקש בכנות','לא כדאי','רק כדי לשיר יפה'], a:0, exp:'הכנה מעמיקה מאפשרת תפילה בכוונה ובתחנון.'}
+    ];
+
+    // UI: render questions
+    const qList = document.getElementById('questionsList');
+    questions.forEach((qt,idx)=>{
+      const card = document.createElement('div');card.className='quiz-card';
+      const title = document.createElement('div'); title.innerHTML = `<strong>שאלה ${idx+1}:</strong> ${qt.q}`;
+      card.appendChild(title);
+      qt.opts.forEach((opt,i)=>{
+        const btn = document.createElement('button'); btn.className='quiz-option'; btn.innerText = opt;
+        btn.onclick = ()=>selectAnswer(idx,i,btn);
+        card.appendChild(btn);
+      });
+      const exp = document.createElement('div'); exp.className='explanation'; exp.style.display='none'; exp.innerText = qt.exp;
+      card.appendChild(exp);
+      qList.appendChild(card);
+    });
+
+    const answers = Array(questions.length).fill(null);
+    function selectAnswer(qIdx, optIdx, btn){
+      if(submitted) return;
+      // mark selection visually
+      const card = qList.children[qIdx];
+      Array.from(card.querySelectorAll('.quiz-option')).forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      answers[qIdx] = optIdx;
+    }
+
+    // learning mode toggle
+    let learnMode=false;
+    document.getElementById('learnModeBtn').addEventListener('click', ()=>{
+      learnMode = !learnMode;
+      document.getElementById('learnModeBtn').innerText = learnMode? 'מצב לימוד: הסברים גלויים' : 'מצב לימוד: הצג הסברים';
+      Array.from(qList.children).forEach((card,idx)=>{
+        const exp = card.querySelector('.explanation');
+        exp.style.display = learnMode? 'block' : 'none';
+      });
+    });
+
+    // timer
+    let timer=null; let timeLeft=0;
+    document.getElementById('startTimerBtn').addEventListener('click', ()=>{
+      if(timer){clearInterval(timer);timer=null;document.getElementById('startTimerBtn').innerText='הפעל טיימר 20 דק\'';document.getElementById('timerDisplay').innerText='זמן שנשאר: --:--';return}
+      timeLeft = 20*60; // 20 min
+      document.getElementById('startTimerBtn').innerText='עצור טיימר';
+      timer = setInterval(()=>{
+        timeLeft--; const mm = String(Math.floor(timeLeft/60)).padStart(2,'0'); const ss = String(timeLeft%60).padStart(2,'0'); document.getElementById('timerDisplay').innerText = `זמן שנשאר: ${mm}:${ss}`;
+        if(timeLeft<=0){ clearInterval(timer); timer=null; submitTest(); }
+      },1000);
+    });
+
+    // submit and grading
+    let submitted=false;
+    document.getElementById('submitBtn').addEventListener('click', submitTest);
+    function submitTest(){
+      if(submitted) return;
+      submitted=true;
+      if(timer){clearInterval(timer);timer=null;document.getElementById('startTimerBtn').innerText='הפעל טיימר 20 דק\''}
+      let correctCount=0;
+      questions.forEach((q,i)=>{
+        const chosen = answers[i];
+        const card = qList.children[i];
+        const optionButtons = Array.from(card.querySelectorAll('.quiz-option'));
+        optionButtons.forEach((btn,bi)=>{
+          btn.disabled = true;
+          if(bi===q.a){btn.classList.add('correct')}
+          if(chosen===bi && chosen!==q.a){btn.classList.add('wrong')}
+        });
+        if(chosen===q.a) correctCount++;
+      });
+      score = correctCount;
+      updateResult();
+      // show grade message
+      const pct = Math.round((score/questions.length)*100);
+      let msg='';
+      if(pct>=90) msg='מצוין! זכית בהבנה מעמיקה.';
+      else if(pct>=75) msg='טוב מאוד — קצת חזרה ויש לך שליטה.';
+      else if(pct>=60) msg='בסדר — כדאי לחזור על כמה שורות.';
+      else msg='צריך חזרה — קרא שוב את ההסברים ונסה שוב.';
+      document.getElementById('gradeMsg').innerText = msg;
+    }
+
+    function updateResult(){
+      document.getElementById('result').innerText = `ניקוד: ${score} / ${questions.length}`;
+      const pct = Math.round((score/questions.length)*100);
+      document.getElementById('percent').innerText = `אחוז נכונות: ${pct}%`;
+    }
+
+    // show answers (with explanations)
+    document.getElementById('showAnswersBtn').addEventListener('click', ()=>{
+      // reveal explanations and highlight corrects
+      Array.from(qList.children).forEach((card,idx)=>{
+        const exp = card.querySelector('.explanation'); exp.style.display='block';
+      });
+    });
+
+    // retry
+    document.getElementById('retryBtn').addEventListener('click', ()=>{
+      // reset
+      submitted=false; score=0; answers.fill(null); updateResult(); document.getElementById('gradeMsg').innerText='';
+      Array.from(qList.children).forEach((card)=>{
+        card.querySelectorAll('.quiz-option').forEach(b=>{b.classList.remove('selected','correct','wrong'); b.disabled=false});
+        const exp = card.querySelector('.explanation'); exp.style.display=learnMode? 'block':'none';
+      });
+    });
+
+    // initial
+    let score=0; updateResult();
+  </script>
+</body>
+</html>
